@@ -15,6 +15,8 @@ A PR body is short because a long one is a _slop grenade_: the reviewer loses th
 
 ## Body
 
+Look for the repository's GitHub PR template first: `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `docs/`, the repo root, or a `PULL_REQUEST_TEMPLATE/` folder. If one exists, fill it in, keeping its headings and order, and put the content below into its sections. Don't append the default body below it. Only use the default body when there is no template.
+
 ```markdown
 [PROJ-123](<ticket url>)
 
