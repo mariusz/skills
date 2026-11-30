@@ -47,6 +47,7 @@ npx skills add mariusz/skills -g -y --all
 | [`react-code-smells-review`](./react-code-smells-review/SKILL.md) | Review React components for maintainability anti-patterns — force-updates, direct DOM manipulation, props in state, uncontrolled inputs, prop drilling, inheritance, duplicated/oversized components, and low cohesion. |
 | [`json-response`](./json-response/SKILL.md) | Serialize audit/verification findings into a structured JSON blob (`issues.json`) ready for an implementer agent loop. |
 | [`excellent-pr`](./excellent-pr/SKILL.md) | Write or update a PR body: ticket, background, user impact, evidence, reviewer-question notes. UI changes get before/after screenshots or video. |
+| [`tufte-css`](./tufte-css/SKILL.md) | Build or restyle essays, articles, and docs in Edward Tufte’s typographic style — official tufte.css markup, sidenotes, and tokens, plus how to adopt it in Next.js, Astro, MDX, or Tailwind without restyling app chrome. |
 
 ## Adding a new skill
 
