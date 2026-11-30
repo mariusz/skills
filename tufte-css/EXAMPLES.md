@@ -1,0 +1,122 @@
+# Tufte CSS examples
+
+Companion to [SKILL.md](SKILL.md). Tokens and markup are from `edwardtufte/tufte-css` v1.9.0. This file is a cheat sheet; the skill body is enough to implement a page on its own.
+
+## Minimal article skeleton
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <title>Document title</title>
+    <link rel="stylesheet" href="tufte.css"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body>
+    <article>
+      <h1>Document title</h1>
+      <p class="subtitle">Subtitle or author</p>
+
+      <section>
+        <p><span class="newthought">This opening sentence</span> uses small caps instead of a section heading. Pick one approach and stick to it.</p>
+        <p>A claim that needs a citation.<label for="sn-citation" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-citation" class="margin-toggle"/><span class="sidenote">Edward Tufte, <em>Beautiful Evidence</em>.</span> The paragraph continues.</p>
+      </section>
+
+      <section>
+        <h2>A headed section</h2>
+        <div class="epigraph">
+          <blockquote>
+            <p>For a successful technology, reality must take precedence over public relations, for Nature cannot be fooled.</p>
+            <footer>Richard P. Feynman, <cite>“What Do You Care What Other People Think?”</cite></footer>
+          </blockquote>
+        </div>
+        <p>Body copy with an unnumbered aside.
+          <label for="mn-aside" class="margin-toggle">&#8853;</label>
+          <input type="checkbox" id="mn-aside" class="margin-toggle"/>
+          <span class="marginnote">Margin notes have no number. The ⊕ glyph is the small-screen toggle.</span>
+        </p>
+        <figure>
+          <label for="mn-figure-credit" class="margin-toggle">&#8853;</label>
+          <input type="checkbox" id="mn-figure-credit" class="margin-toggle"/>
+          <span class="marginnote">Figure credit and a short reading of the chart.</span>
+          <img src="chart.png" alt="Describe the chart’s claim, not just “chart”"/>
+        </figure>
+        <pre><code>npm install tufte-css@1.9.0</code></pre>
+      </section>
+    </article>
+  </body>
+</html>
+```
+
+## React / JSX sidenote
+
+Use `htmlFor`, a unique `id`, and the same sibling order. Do not wrap the three nodes in an extra element if that element would sit between the checkbox and the span.
+
+```jsx
+export function Sidenote({ id, children }) {
+  return (
+    <>
+      <label htmlFor={id} className="margin-toggle sidenote-number"></label>
+      <input type="checkbox" id={id} className="margin-toggle" />
+      <span className="sidenote">{children}</span>
+    </>
+  );
+}
+
+// <p>The claim.{/* */}<Sidenote id="sn-claim">The citation.</Sidenote> Continues.</p>
+```
+
+## Scoped reimplementation tokens
+
+Official `tufte.css` does not define custom properties. If you reimplement under a `.tufte` wrapper (so app chrome stays untouched), map your variables 1:1 to these values:
+
+```css
+.tufte {
+  --tufte-bg: #fffff8;
+  --tufte-fg: #111;
+  --tufte-bg-dark: #151515;
+  --tufte-fg-dark: #ddd;
+  --tufte-rule: #ccc;
+  --tufte-root: 15px;
+  --tufte-body-size: 1.4rem;
+  --tufte-body-leading: 2rem;
+  --tufte-main-width: 55%;
+  --tufte-note-width: 50%;
+  --tufte-note-offset: -60%;
+  --tufte-fullwidth: 90%;
+  --tufte-measure-max: 1400px;
+  --tufte-breakpoint: 760px;
+  --tufte-serif: et-book, Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, serif;
+  --tufte-sans: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
+  --tufte-mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  counter-reset: sidenote-counter;
+  font-family: var(--tufte-serif);
+  background: var(--tufte-bg);
+  color: var(--tufte-fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tufte {
+    background: var(--tufte-bg-dark);
+    color: var(--tufte-fg-dark);
+  }
+}
+```
+
+Reset `counter-reset: sidenote-counter` on `.tufte`, not on `body`, or numbers will not restart per article.
+
+## Layout geometry (wide screens)
+
+```
+body (max-width 1400px, width 87.5%, padding-left 12.5%)
+└─ article (padding 5rem 0)
+   └─ section
+      ├─ p / footer / table ………… 55% main column
+      ├─ ul / ol / dl ……………… 50% + 5% start padding
+      ├─ figure ……………………… max-width 55%
+      ├─ sidenote / marginnote … float right, width 50%, margin-right -60%
+      └─ .fullwidth ………………… max-width 90%
+```
+
+Below 760px the left offset is dropped (`width: 84%`, padding `8%` on both sides), the main column goes to 100%, and notes are hidden until their checkbox is checked.
