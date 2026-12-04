@@ -1,15 +1,13 @@
 ---
 name: ux-dusty-corners
-description: "Find and define the UX states designers forget: empty, loading, error, partial-failure, offline, permission, first-run, overflow, and interrupted-flow states. Audits a screen, flow, Figma frame, PRD, or codebase for missing states, then writes a spec for each gap (trigger, layout, copy, recovery, accessibility). Use whenever someone asks about edge cases, empty states, error handling, 'what happens when…', or wants a design, PRD, or UI reviewed for completeness before build or handoff, even if they never say 'states'."
+description: "Find and define UX states missing from a design, PRD, or codebase: empty, loading, error, offline, permission, first-run, overflow, interrupted flows. Use for edge cases, 'what happens when…', or completeness review before build or handoff, even when 'states' is never said."
 ---
 
-# UX edge states
+# UX dusty corners
 
-A happy-path design answers "what does this look like when everything works and there is plenty of data?" Users spend a surprising share of their time elsewhere: on a first visit with nothing in the account, on a flaky train connection, one permission short of the thing they need, three seconds into a request that never returns. Those moments get built anyway, by whoever is coding at 6pm, and the result is a blank panel, a raw error string, or a spinner that never stops.
+Everything off the happy path gets built anyway, by whoever is coding at 6pm: a blank panel, a raw error string, a spinner that never stops. This skill finds those dusty corners before they ship and defines each one so a designer, an engineer, or a coding agent can build it without guessing.
 
-This skill finds those moments before they ship and defines each one well enough that a designer, an engineer, or a coding agent can build it without guessing.
-
-Two outputs: an **inventory** (what states exist and which are covered) and **definitions** (a short spec for each gap). Don't invent product facts. When something is an assumption, label it as one.
+Two outputs: an **inventory** (what states exist and which are covered) and **definitions** (a short spec for each gap). Ground every claim in evidence from the source; label each assumption as an assumption.
 
 ## Workflow
 
@@ -18,6 +16,8 @@ Two outputs: an **inventory** (what states exist and which are covered) and **de
 Identify what is being reviewed: a single screen, a flow, a component, a PRD, or a whole feature. Read the real material instead of working from the user's summary: open the Figma frame or file if a link is given, read the component and its data-fetching code, or read the PRD. Note which states already exist as separate frames, components, or branches. Note the product's voice by reading existing copy, and the design system's existing patterns (empty-state component, toast, inline error, skeleton) so new definitions reuse them.
 
 If the scope is large, cover the primary flow thoroughly and list what you skipped. A complete audit of one flow beats a shallow pass over ten.
+
+Done when the scope is named, each source you read is listed, and the existing states, voice, and design-system patterns are noted.
 
 ### 2. Find the state sources
 
@@ -33,7 +33,7 @@ This list is what makes the audit specific to the product. A generic checklist a
 
 ### 3. Sweep the catalog
 
-For each state source, work through the relevant categories in `references/state-catalog.md` and ask: **can this happen, and what does the user see and do when it does?** Classify every candidate:
+Read `references/state-catalog.md` in full. For each state source, work through every catalog section and ask: **can this happen, and what does the user see and do when it does?** Done when every state source × catalog section pair is either classified below or struck with a one-line reason. Classify every candidate:
 
 | Status | Meaning |
 |--------|---------|
@@ -41,9 +41,9 @@ For each state source, work through the relevant categories in `references/state
 | Implied | Handled by a framework default or generic fallback (browser error, blank area, console error) |
 | Missing | Nothing handles it |
 
-"Implied" belongs with the gaps. A generic fallback is where the raw error text and blank panels come from. Record the evidence for each classification: the frame name, the file and line, or "no frame found". If you couldn't check, say so, and don't mark it Designed by default.
+"Implied" belongs with the gaps. A generic fallback is where the raw error text and blank panels come from. Record the evidence for each classification: the frame name, the file and line, or "no frame found". When you couldn't check, mark it *not checked*.
 
-Drop states that can't occur and say why in one line. A thin, honest inventory is more useful than a padded one.
+A thin, honest inventory is more useful than a padded one.
 
 ### 4. Prioritize
 
@@ -58,12 +58,15 @@ Within a tier, weigh how often it will happen. A first-run empty state hits ever
 
 ### 5. Define each gap
 
-Write a definition for every Missing or Implied state in the first two tiers, and for the rest as time allows. Use the template below. Keep each to what a builder needs, and reuse existing components wherever possible; say "new component needed" only when none fits. A filled-in example is in `references/example-definition.md`.
+Read `references/example-definition.md` before writing the first definition.
+
+Done when every Missing or Implied state has a definition: the full template for the first two tiers, a one-line trigger and fix for the rest. Keep each to what a builder needs, and reuse existing components; "new component needed" is for when none fits.
 
 ```markdown
 ### <screen>.<state>  (e.g. invoices.empty-first-run)
 
 **Priority:** dead end | silent failure | confusing | rough
+**Needs:** design work | product decision | engineering only (wire up an existing pattern)
 **Trigger:** the exact condition, with thresholds (e.g. "request fails after 10s timeout or returns 5xx")
 **Who sees it:** all users | role/plan/segment
 **Layout:** what stays, what is replaced, what is disabled. Name the existing component.
@@ -77,7 +80,7 @@ Write a definition for every Missing or Implied state in the first two tiers, an
 **Open questions:** decisions that belong to product or engineering
 ```
 
-Copy guidance: say what happened and what to do next, without blame ("We couldn't save your changes. Check your connection and try again." beats "Error 500" and beats "You entered invalid data"). Match the voice found in step 1. Never expose internal error strings, IDs, or stack traces as the main message; keep a reference code available as secondary text for support.
+Copy guidance: say what happened and what to do next, without blame ("We couldn't save your changes. Check your connection and try again." beats "Error 500" and beats "You entered invalid data"). Match the voice found in step 1. The main message is plain language; the reference code sits in secondary text for support.
 
 ### 6. Deliver
 
@@ -96,7 +99,6 @@ If the user hands over a PRD or spec to extend, add the states into it in its ow
 ## Judgment calls
 
 - **Prefer fewer, well-defined states over exhaustive lists.** A product with a generic error pattern doesn't need 14 bespoke error screens; it needs the five that differ in what the user should do. Group states that share a recovery path.
-- **Match the product's maturity.** An internal admin tool and a payments flow warrant different depth. Say what you assumed.
+- **Match the product's maturity.** An internal admin tool and a payments flow warrant different depth.
 - **Look for the state between states.** The most-missed ones sit in transitions: the moment after clicking Save, the second a list refreshes with old rows still showing, the instant a permission is revoked while a page is open.
-- **Verify before claiming a gap.** Check the code and the design file. A state that exists in a place you didn't look is a false finding that costs trust.
-- **Design and engineering gaps differ.** Mark each definition as needing design work, needing a product decision, or needing only engineering to wire up an existing pattern. This tells the reader who has to act.
+- **Verify before claiming a gap.** A state that exists in a place you didn't look is a false finding that costs trust.

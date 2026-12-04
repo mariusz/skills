@@ -2,16 +2,6 @@
 
 Sweep these against each state source from the workflow. Each line is a prompt: ask whether it can happen here, and what the user sees if it does. Skip what can't occur.
 
-## Contents
-
-1. Data and content
-2. Loading and timing
-3. Errors and failures
-4. Interrupted and repeated actions
-5. Permissions, plans, and account state
-6. Environment and accessibility
-7. Completion and lifecycle
-
 ## 1. Data and content
 
 **Empty**
@@ -41,7 +31,7 @@ Sweep these against each state source from the workflow. Each line is a prompt: 
 
 ## 2. Loading and timing
 
-- Initial load: skeleton vs spinner vs nothing; avoid a flash for fast responses (delay showing it ~200–300ms).
+- Initial load: skeleton vs spinner vs nothing; the flash on fast responses.
 - Refresh with data already on screen: keep the old content, signal the update.
 - Slow: what appears after 3s, 10s, 30s? Does the user get a way out?
 - Long-running jobs (export, import, processing): progress, ability to leave and return, completion notification.
@@ -52,7 +42,7 @@ Sweep these against each state source from the workflow. Each line is a prompt: 
 ## 3. Errors and failures
 
 **Input**
-- Validation: inline vs on submit; the first invalid field gets focus; message says how to fix it.
+- Validation: inline vs on submit; where focus lands; whether the message says how to fix it.
 - Server-side validation that the client couldn't predict (duplicate name, taken email).
 - Invalid paste, wrong file type, file too large, unsupported format, corrupt file.
 
@@ -98,7 +88,7 @@ Sweep these against each state source from the workflow. Each line is a prompt: 
 - Text: larger system text size; localized strings 30–40% longer than English; German compound words; CJK line breaking.
 - Locale: date, number, and currency formats; RTL layout mirroring.
 - Input modes: keyboard only, touch, screen reader, voice control. Focus order, visible focus, focus after a dialog closes or content is replaced.
-- Announcements: errors and async results reach assistive tech (`role="alert"` for interruptions, `role="status"` for polite updates).
+- Announcements: whether errors and async results reach assistive tech.
 - Preferences: dark mode, high contrast, reduced motion (does any state depend on animation to be understood?).
 - Slow devices and slow networks; low storage; blocked cookies or storage; ad blockers breaking third-party scripts.
 - Print and share views; email or notification renderings of the same data.

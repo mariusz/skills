@@ -21,6 +21,7 @@ Considered, not applicable: *Offline* (the app requires a connection and already
 ### invoices.load-failed
 
 **Priority:** dead end
+**Needs:** engineering only (existing `EmptyState` error variant)
 **Trigger:** the invoices request returns 5xx or times out after 10s. (A 401 is handled by `session.expired`; a 403 by `invoices.no-access`.)
 **Who sees it:** all users
 **Layout:** replace the table body with the existing `EmptyState` component (variant `error`). Keep the page header, filters, and "New invoice" button usable; if filter state was set, preserve it.
@@ -38,6 +39,7 @@ Considered, not applicable: *Offline* (the app requires a connection and already
 ### invoices.empty-first-use
 
 **Priority:** confusing (every new account sees this)
+**Needs:** product decision (do drafts count?), then design
 **Trigger:** request succeeds, zero invoices exist for the account, and no filters are applied.
 **Who sees it:** users with permission to create invoices. Viewers see the same layout without the action, with the body "No invoices yet."
 **Layout:** `EmptyState` component (variant `first-use`) in place of the table; hide the filter bar, since there is nothing to filter.
