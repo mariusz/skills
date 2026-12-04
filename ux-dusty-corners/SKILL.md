@@ -15,6 +15,8 @@ Two outputs: an **inventory** (what states exist and which are covered) and **de
 
 Identify what is being reviewed: a single screen, a flow, a component, a PRD, or a whole feature. Read the real material instead of working from the user's summary: open the Figma frame or file if a link is given, read the component and its data-fetching code, or read the PRD. Note which states already exist as separate frames, components, or branches. Note the product's voice by reading existing copy, and the design system's existing patterns (empty-state component, toast, inline error, skeleton) so new definitions reuse them.
 
+In Figma, list the variant sets of each component instance on the screen (disabled, focus, error variants may already exist inside); a metadata read shows only instances, so mark variants you couldn't list as *not checked*. Treat placeholder content ("Page title", "Lorem ipsum", grey boxes) as out of scope and say so.
+
 If the scope is large, cover the primary flow thoroughly and list what you skipped. A complete audit of one flow beats a shallow pass over ten.
 
 Done when the scope is named, each source you read is listed, and the existing states, voice, and design-system patterns are noted.
@@ -41,7 +43,7 @@ Read `references/state-catalog.md` in full. For each state source, work through 
 | Implied | Handled by a framework default or generic fallback (browser error, blank area, console error) |
 | Missing | Nothing handles it |
 
-"Implied" belongs with the gaps. A generic fallback is where the raw error text and blank panels come from. Record the evidence for each classification: the frame name, the file and line, or "no frame found". When you couldn't check, mark it *not checked*.
+"Implied" belongs with the gaps. A generic fallback is where the raw error text and blank panels come from. Record the evidence for each classification: the frame name, the file and line, or "no frame found". When you couldn't check, mark it *not checked*. One row is one trigger with one recovery; split a row when its states recover differently.
 
 A thin, honest inventory is more useful than a padded one.
 

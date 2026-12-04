@@ -28,6 +28,7 @@ Sweep these against each state source from the workflow. Each line is a prompt: 
 - Stale data shown while a refresh runs; data changed by someone else while open.
 - Deleted or archived item still linked from elsewhere.
 - Partially loaded: some sections arrived and others failed.
+- Duplicates: the same entry twice in a list (history, suggestions, search results); dedupe rule.
 
 ## 2. Loading and timing
 
@@ -101,3 +102,17 @@ Sweep these against each state source from the workflow. Each line is a prompt: 
 - Content lifecycle: draft, scheduled, published, expired, archived, deleted, restored.
 - Notifications and emails about the above: what if the user clicks after the state changed?
 - Account end-of-life: export data, cancel, delete; what remains visible to others.
+
+## 8. AI and generated content
+
+Sweep when the surface sends prompts to a model or shows generated output.
+
+- Pending: time to first token; stream in progress; stop control; what happens to the prompt while waiting.
+- Interrupted stream: connection drops mid-answer; partial answer kept or discarded; resume or regenerate.
+- Empty or low-confidence answer: nothing found, data too thin, question outside the product's scope.
+- Refusal or content filter: the model declines; what the user can change.
+- Wrong or stale answer: disclaimer placement, feedback (thumbs, report), regenerate, edit and resend.
+- Data scope: what the model can see (this page, this account, all data); how the user knows; what changes when context is removed or unavailable.
+- Quota and cost: rate limit, usage cap, plan-gated model; time until reset.
+- Follow-up: continuing a thread vs starting fresh; history, clearing it, who else can see it.
+- Suggested prompts: loading, none for this context, stale for the current page, repeated across Suggested and Recent.
