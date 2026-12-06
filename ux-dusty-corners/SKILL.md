@@ -1,6 +1,6 @@
 ---
 name: ux-dusty-corners
-description: "Find and define UX states missing from a design, PRD, or codebase: empty, loading, error, offline, permission, first-run, overflow, interrupted flows. Use for edge cases, 'what happens when…', or completeness review before build or handoff, even when 'states' is never said."
+description: "Find and define UX states missing from a design, PRD, codebase, or live site: empty, loading, error, offline, permission, first-run, overflow, interrupted flows. Use for edge cases, 'what happens when…', or completeness review before build or handoff, even when 'states' is never said."
 ---
 
 # UX dusty corners
@@ -13,56 +13,67 @@ Two outputs: an **inventory** (what states exist and which are covered) and **de
 
 ### 1. Fix the scope and gather the source
 
-Identify what is being reviewed: a single screen, a flow, a component, a PRD, or a whole feature. Read the real material instead of working from the user's summary: open the Figma frame or file if a link is given, read the component and its data-fetching code, or read the PRD. Note which states already exist as separate frames, components, or branches. Note the product's voice by reading existing copy, and the design system's existing patterns (empty-state component, toast, inline error, skeleton) so new definitions reuse them.
+Identify what is being reviewed: a single screen, a flow, a component, a PRD, or a whole feature. Read the real material instead of working from the user's summary. Read the section of `references/sources.md` for each kind of source you have (Figma file, running app, codebase, PRD); it says how to gather evidence from it cheaply.
 
-In Figma, list the variant sets of each component instance on the screen (disabled, focus, error variants may already exist inside); a metadata read shows only instances, so mark variants you couldn't list as *not checked*. Treat placeholder content ("Page title", "Lorem ipsum", grey boxes) as out of scope and say so.
+If the scope is larger than one flow, pick one and cover it thoroughly: the flow that serves the product's stated success metric (from a PRD or product doc), else a prototype flow's starting point, else the flow the frame numbering or navigation puts first. Declare the pick in the summary, list what you skipped, and offer the next flow at the end. Ask first only when nothing points to a primary flow.
 
-If the scope is large, cover the primary flow thoroughly and list what you skipped. A complete audit of one flow beats a shallow pass over ten.
+Note which states already exist as separate frames, components, or branches. Note the product's voice by reading existing copy, and the design system's existing patterns (empty-state component, toast, inline error, skeleton) so new definitions reuse them.
 
-Done when the scope is named, each source you read is listed, and the existing states, voice, and design-system patterns are noted.
+Note the material's maturity: **WIP** (explorations, placeholder copy) or **handoff** (meant to be built as is). In WIP material, placeholder content ("Page title", "Lorem ipsum", grey boxes) is out of scope; say so. In handoff material, placeholder content and inconsistencies between adjacent frames (a confirmation that echoes values the user didn't pick) are findings.
+
+When the source points to another source (a PRD linked from a sticky note, a ticket, Figma comments), read it if you can reach it. If you can't, list it as *not read* and mark the open questions it may answer.
+
+Done when the scope and the chosen flow are named, each source you read or couldn't read is listed, and the maturity, existing states, voice, and design-system patterns are noted.
 
 ### 2. Find the state sources
 
-States don't come from screens, they come from things that can vary. Walk the happy path and list every one of these:
+States don't come from screens, they come from things that can vary. Walk the happy path end to end and list every one of these:
 
-- **Data the UI displays**: lists, tables, feeds, counts, images, user-generated text. Each can be empty, loading, partial, huge, stale, or malformed.
-- **Actions that call something**: submits, saves, deletes, uploads, payments, invites. Each can be slow, fail, fail halfway, run twice, or be abandoned.
+- **Data the UI displays**: lists, tables, feeds, counts, images, user-generated and third-party text. Each can be empty, loading, partial, huge, stale, or malformed.
+- **Actions that call something**: submits, saves, deletes, uploads, payments, invites, actions an agent takes for the user. Each can be slow, fail, fail halfway, run twice, be abandoned, or cost something the user didn't confirm.
 - **Inputs**: each can be blank, invalid, too long, pasted, autofilled, or in a script or locale you didn't design for.
-- **Dependencies**: network, auth session, permissions and roles, plan limits, feature flags, third-party services, device capabilities.
+- **Dependencies**: network, auth session, permissions and roles, plan limits, feature flags, third-party services, device capabilities, and the product's own code and assets (a chunk that fails to load, a component that throws).
 - **The user's history**: first visit, returning, lapsed, mid-flow, switching devices.
+- **The operator**: the person who runs the product and needs to learn when a visitor's action failed (a lost lead, a failed payment).
+
+While walking, also check the flow itself: is every input the outcome depends on actually asked for, and does the user see and confirm each action with side effects before it happens? A missing step is a gap even when every screen has all its states.
 
 This list is what makes the audit specific to the product. A generic checklist applied without it produces generic findings.
 
 ### 3. Sweep the catalog
 
-Read `references/state-catalog.md` in full. For each state source, work through every catalog section and ask: **can this happen, and what does the user see and do when it does?** Done when every state source × catalog section pair is either classified below or struck with a one-line reason. Classify every candidate:
+Read `references/state-catalog.md` in full. First, strike at product level each catalog section that cannot apply to this product at all, with a one-line reason (an internal tool with no AI features strikes §8). Then, for each remaining section, walk its lines against the state sources they fit and ask: **can this happen, and what does the user see and do when it does?**
+
+Done when every section is either struck at product level with a reason or walked line by line, and every candidate state is classified:
 
 | Status | Meaning |
 |--------|---------|
 | Designed | A frame, component, or code path exists and is adequate |
-| Implied | Handled by a framework default or generic fallback (browser error, blank area, console error) |
-| Missing | Nothing handles it |
+| Inadequate | The product's own state exists but is wrong for this trigger: wrong copy (a validation problem shown as a server error), a recovery that doesn't work, information carried by color or opacity alone |
+| Implied | Nothing specific exists; a generic fallback covers it (framework default, browser error, blank area, console error, an unrelated frame that would be reused) |
+| Missing | Nothing handles it, including when a matching component variant exists in the library but isn't placed for this trigger |
+| Not checked | It may apply, but the source can't show it (behavior in a static file, a backend you couldn't run) |
 
-"Implied" belongs with the gaps. A generic fallback is where the raw error text and blank panels come from. Record the evidence for each classification: the frame name, the file and line, or "no frame found". When you couldn't check, mark it *not checked*. One row is one trigger with one recovery; split a row when its states recover differently.
+Missing, Inadequate, and Implied rows are the gaps. Implied belongs there because a generic fallback is where the raw error text and blank panels come from. Record the evidence for each classification and tag how you know it: `[seen]` (observed in the running product or on a frame), `[mocked]` (observed after injecting the failure), `[code]` (read in code, not run), `[inferred]` (reasoned, not observed). Cite file and line, or a Figma node id; names repeat. One row is one trigger with one recovery; split a row when its states recover differently.
 
-A thin, honest inventory is more useful than a padded one.
+A thin, honest inventory is more useful than a padded one. Leave out a candidate that is true of every product of this kind and has nothing specific to this one.
 
 ### 4. Prioritize
 
 Rank each gap by consequence, not by how interesting it is:
 
-1. **Dead end or data loss**: user can't proceed or loses their work (failed save with no retry, form wiped on error, expired session mid-checkout).
-2. **Silent failure**: something went wrong and the UI says nothing or says success.
-3. **Confusing**: the UI is blank, misleading, or shows internals (empty table with no explanation, "undefined", an error code).
+1. **Dead end, data loss, or unintended cost**: user can't proceed, loses their work, or triggers something costly or irreversible they didn't confirm (failed save with no retry, form wiped on error, expired session mid-checkout, a paid job created without a review step).
+2. **Silent failure**: something went wrong and the UI says nothing or says success, to the user or to the operator.
+3. **Confusing**: the UI is blank, misleading, or shows internals (empty table with no explanation, "undefined", an error code, a message that blames the wrong cause).
 4. **Rough**: works but feels broken (layout jump, truncation without a way to read the rest).
 
-Within a tier, weigh how often it will happen. A first-run empty state hits every new user, so it outranks a rare 409 conflict.
+Within a tier, weigh how often it will happen: every page or one page, every user or a segment, normal conditions or unusual ones. A first-run empty state hits every new user, so it outranks a rare 409 conflict. A tier can be empty.
 
 ### 5. Define each gap
 
 Read `references/example-definition.md` before writing the first definition.
 
-Done when every Missing or Implied state has a definition: the full template for the first two tiers, a one-line trigger and fix for the rest. Keep each to what a builder needs, and reuse existing components; "new component needed" is for when none fits.
+Done when every gap has a definition: the full template for the three to five highest-ranked gaps, whatever their tier (up to ten for handoff material), and a short form for the rest: Trigger, Copy, Recovery, and Accessibility, one line each. Keep each to what a builder needs, and reuse existing components; "new component needed" is for when none fits. Omit a field that doesn't apply (Layout when nothing visual changes).
 
 ```markdown
 ### <screen>.<state>  (e.g. invoices.empty-first-run)
@@ -88,19 +99,19 @@ Copy guidance: say what happened and what to do next, without blame ("We couldn'
 
 Produce one document, in this order:
 
-1. **Summary**: scope reviewed, count of states found by status, and the top five gaps by priority in one line each.
-2. **Inventory table**: `State source | State | Status | Evidence | Priority`.
+1. **Summary**: scope reviewed and the flow chosen, count of states found by status, and the top gaps by priority (up to five) in one line each.
+2. **Inventory table**: `ID | State source | State | Status | Evidence | Priority`. The ID is the `<screen>.<state>` name of the definition, so rows and definitions match; Designed rows get an ID too.
 3. **Definitions**: one block per gap, highest priority first.
-4. **Not applicable / not checked**: states you ruled out (with the reason) and anything you couldn't verify.
-5. **Open questions**: decisions needed from product, design, or engineering, each tied to the state it blocks.
+4. **Not applicable / not checked**: catalog sections struck at product level, other states you ruled out (grouped by catalog section, with the reason), and anything you couldn't verify or sources you couldn't read.
+5. **Open questions**: decisions needed from product, design, or engineering, each tied to the state ID it blocks.
 
 Write each definition so it stands alone. It may be pasted into a ticket or handed to a coding agent on its own, so repeat the screen name and component references instead of relying on "see above".
 
-If the user hands over a PRD or spec to extend, add the states into it in its own format rather than producing a separate document.
+Write the document to the path the user names. If they name none, write it to a markdown file in the working directory when you can write files, and give the summary in your reply; otherwise put the whole document in the reply. If the user hands over a PRD or spec to extend, add the states into it in its own format rather than producing a separate document.
 
 ## Judgment calls
 
 - **Prefer fewer, well-defined states over exhaustive lists.** A product with a generic error pattern doesn't need 14 bespoke error screens; it needs the five that differ in what the user should do. Group states that share a recovery path.
-- **Match the product's maturity.** An internal admin tool and a payments flow warrant different depth.
+- **Match the product's and the material's maturity.** An internal admin tool and a payments flow warrant different depth; so do a WIP exploration and a handoff file.
 - **Look for the state between states.** The most-missed ones sit in transitions: the moment after clicking Save, the second a list refreshes with old rows still showing, the instant a permission is revoked while a page is open.
-- **Verify before claiming a gap.** A state that exists in a place you didn't look is a false finding that costs trust.
+- **Verify before claiming a gap.** A state that exists in a place you didn't look (another page, a hidden layer, a library variant) is a false finding that costs trust.

@@ -4,17 +4,17 @@ Illustrative. This shows the level of detail and tone to aim for. It is not a te
 
 ## Inventory excerpt (invoice list screen)
 
-| State source | State | Status | Evidence | Priority |
-|---|---|---|---|---|
-| Invoice list | Empty, first use | Missing | No frame; `InvoiceTable` renders headers with no rows | confusing |
-| Invoice list | Empty, filters matched nothing | Implied | Same blank table; filter chips remain, no message | confusing |
-| Invoice list | Load failed | Implied | `useInvoices` error is only logged; table stays on skeleton forever | dead end |
-| "Send invoice" action | Fails after click | Implied | Button re-enables, no message | silent failure |
-| "Send invoice" action | Double click | Missing | No pending state on button | rough |
-| Customer name column | Very long name | Designed | Frame "Row / long name" truncates with tooltip | n/a |
-| Session | Expired mid-edit | Missing | 401 redirects to /login, draft lost | dead end |
+| ID | State source | State | Status | Evidence | Priority |
+|---|---|---|---|---|---|
+| invoices.empty-first-use | Invoice list | Empty, first use | Missing | `[code]` No frame; `InvoiceTable.tsx:41` renders headers with no rows | confusing |
+| invoices.empty-filtered | Invoice list | Empty, filters matched nothing | Implied | `[seen]` Same blank table; filter chips remain, no message | confusing |
+| invoices.load-failed | Invoice list | Load failed | Implied | `[mocked]` 503 on `/api/invoices`: `useInvoices` only logs the error; table stays on skeleton | dead end |
+| invoices.send-failed | "Send invoice" action | Fails after click | Inadequate | `[mocked]` 422 (missing customer email) shows "Server error, try later" | confusing |
+| invoices.send-double | "Send invoice" action | Double click | Missing | `[code]` No pending state on `SendButton` | rough |
+| invoices.long-name | Customer name column | Very long name | Designed | `[seen]` Frame "Row / long name" (12:480) truncates with tooltip | n/a |
+| session.expired | Session | Expired mid-edit | Missing | `[code]` 401 redirects to /login, draft lost | dead end |
 
-Considered, not applicable: *Offline* (the app requires a connection and already shows the global offline banner), *Single item* (the table layout is the same for 1 or many rows).
+Not applicable: §8 *AI and generated content* (the product has no model features). Considered, not applicable: *Offline* (the app requires a connection and already shows the global offline banner), *Single item* (the table layout is the same for 1 or many rows).
 
 ## Definition 1
 
@@ -51,3 +51,13 @@ Considered, not applicable: *Offline* (the app requires a connection and already
 **Behavior:** disappears as soon as the first invoice, including a draft, exists.
 **Accessibility:** standard heading level for the page section; no live announcement, since this is the initial content and not a change.
 **Open questions:** should drafts count as "existing" for this state? (Product.)
+
+## Short form (lower-ranked gaps)
+
+### invoices.send-double
+
+**Priority:** rough
+**Trigger:** the user clicks "Send invoice" again before the first request returns.
+**Copy:** button label changes to "Sending…" while pending.
+**Recovery:** the button is disabled while pending; a second click does nothing.
+**Accessibility:** set `aria-disabled` and keep focus on the button; announce the result through the existing toast's `role="status"`.
