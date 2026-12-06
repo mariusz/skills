@@ -1,6 +1,6 @@
 # State catalog
 
-Sweep these against the state sources from the workflow. First strike whole sections that can't apply to the product, with a reason. Each line in the rest is a prompt: ask whether it can happen here, and what the user sees if it does. Skip what can't occur.
+Each line is a prompt to ask of the state sources it fits: can this happen here, and what does the user see and do when it does?
 
 ## 1. Data and content
 
@@ -9,7 +9,7 @@ Sweep these against the state sources from the workflow. First strike whole sect
 - No results: a search or filter matched nothing. Say what was searched; offer to clear filters.
 - Cleared: the user finished or deleted everything ("inbox zero", an empty cart). Different tone from first use.
 - Empty because of access: data exists but this user can't see it.
-- Empty because of a failure: the list is blank because the request failed. Must not look like "no data".
+- Empty because of a failure: the list is blank because the request failed. It needs to look different from "no data".
 - Zero vs unknown vs not applicable: `0 orders`, `—`, and "not tracked yet" mean different things.
 
 **Quantity extremes**
