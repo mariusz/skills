@@ -11,7 +11,7 @@ description: >
 
 Style long-form HTML the way [Tufte CSS](https://edwardtufte.github.io/tufte-css/) does: a narrow main column, a generous right margin for sidenotes and figures, ET Book typography, and almost no chrome.
 
-Source of truth: [`edwardtufte/tufte-css`](https://github.com/edwardtufte/tufte-css) on the `gh-pages` branch, current release **v1.9.0**. Tokens and class names below are taken from `tufte.css` and the demo `index.html`, not from memory. The official stylesheet has **no CSS custom properties**. Values are hardcoded.
+Source of truth: [`edwardtufte/tufte-css`](https://github.com/edwardtufte/tufte-css) on the `gh-pages` branch, written against release **v1.9.0**; if the project pins a newer release, check its `tufte.css` before relying on the values below. Tokens and class names below are taken from `tufte.css` and the demo `index.html`, not from memory. The official stylesheet has **no CSS custom properties**. Values are hardcoded.
 
 Tufte CSS is a starting point, not a design goal. The project itself says the web is not print: use the techniques when they help, and adapt them when they don't.
 
