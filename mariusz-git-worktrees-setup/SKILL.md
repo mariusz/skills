@@ -5,7 +5,7 @@ description: Mariusz's preferred bare-repo + git worktrees setup workflow for cl
 
 # Mariusz Git Worktrees Setup
 
-Always use this exact workflow when cloning **any** repository for Mariusz. Never substitute a plain `git clone`.
+Use this workflow instead of a plain `git clone` whenever you clone a repository for Mariusz, so every project gets the same layout.
 
 ## Quick start
 
@@ -78,9 +78,9 @@ This directory is a **bare-repo + git worktrees** setup, not a normal `git clone
 
 When the user asks to clone or set up a repo:
 
-1. Confirm repo URL (SSH preferred: `git@github.com:...`).
-2. Confirm target folder name (default: repo name).
-3. Confirm default branch name (`main`, `master`, etc.) — inspect with `git ls-remote --symref <url> HEAD` if unknown.
+1. Take the repo URL from the request (SSH preferred: `git@github.com:...`).
+2. Use the repo name as the folder name unless the user gave one.
+3. Find the default branch with `git ls-remote --symref <url> HEAD` unless the user named it.
 4. Run steps 1–5 above.
 5. Ask which additional branches (if any) need worktrees and add them with `git worktree add <branch>`.
 6. Write `AGENTS.md` at the workspace root (step 7 in Quick start). Use the template above; substitute the actual branch names you created.
@@ -95,17 +95,6 @@ repo/
 ├── main/           # Worktree for main branch
 └── <branch>/       # Additional worktrees as needed
 ```
-
-## Rules
-
-- **Always** use `--bare` clone into `.bare/`. Never a regular clone.
-- **Always** write the `.git` pointer file in the repo root.
-- **Always** fix the fetch refspec — without it, remote branches won't appear.
-- **Always** `git fetch origin` after step 3 so worktrees can resolve branches.
-- **Always** create `AGENTS.md` at the workspace root after worktrees exist.
-- **Never** create a worktree inside `.bare/`.
-- **Never** commit to or modify `.bare/` directly.
-- **Never** put `AGENTS.md` inside a worktree — it belongs at the workspace root, alongside `.bare/`.
 
 ## Common operations after setup
 
