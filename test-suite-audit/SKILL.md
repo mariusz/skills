@@ -7,7 +7,7 @@ description: "Audit an existing test suite (unit, component, e2e) for tests that
 
 A test earns its place only if it fails when the behavior it names regresses, and only then. This skill finds the tests that break that rule, fixes them, and shows the fix works.
 
-Read-only exploration first, edits second, proof last. Don't touch production code unless a finding is code that exists only to serve a test you're deleting.
+Read-only exploration first, edits second, proof last. Don't touch production code unless a finding is code that exists only to serve a test you're deleting. If the user asked for a review only, stop after step 3 and deliver the verified report.
 
 ## What to look for
 
@@ -47,11 +47,11 @@ Also note exact duplicates: two tests guarding the same behavior. Keep the stric
 
 ## Workflow
 
-1. **Baseline.** Run the unit suite and record pass counts. Read the repo's testing spec and any test-pruning guidance first; repo rules win over this skill.
-2. **Partition.** When the suite is too large to read closely in one pass, split it into 3–5 slices by directory (components/pages/hooks; lib in two halves plus data/styles/tools; e2e plus helpers) and run one read-only auditor subagent per slice, in parallel, with the prompt below. Audit a small suite yourself against the same brief.
+1. **Baseline.** Check `git status` (noting any pre-existing dirty files so you never clobber user work when restoring mutations). Run the in-scope test suite(s) and record baseline pass/fail counts. Read the repo's testing spec and any test-pruning guidance first; repo rules win over this skill.
+2. **Partition.** When the suite is too large to read closely in one pass, split it into 3–5 cohesive slices by directory or layer (e.g. UI/components, core logic/lib, e2e/integration) and run one read-only auditor subagent per slice, in parallel, with the prompt below (or audit slice by slice if subagents aren't available). Audit a small suite yourself against the same brief.
 3. **Verify every finding yourself.** Open the test and the production line it cites. Subagents are confident and sometimes wrong: a "pin the exact list" fix may omit items that exist. Run the rewritten test before trusting it.
-4. **Fix.** In order of preference: rewrite against the behavior, fold into an existing test, delete. Use literals for expected values. Keep data-source imports (a registry of case studies) where the test means "every one of these"; drop logic imports (filters, formatters, limits).
-5. **Prove the rewrites bite.** For each substantive rewrite, break the production code by hand (remove `disabled={!hydrated}`, drop the sort), run the test, confirm it fails, restore. Check `git status` shows the source file unchanged afterwards.
+4. **Fix.** In order of preference: rewrite against the behavior, fold into an existing test, delete. Use literals for expected values. Keep data-source imports (e.g. a registry of items) where the test means "every one of these"; drop logic imports (filters, formatters, limits).
+5. **Prove the rewrites bite.** For each substantive rewrite, introduce a temporary targeted mutation in the production code (e.g. drop a guard or sort), run the test, confirm it fails, and revert only that temporary mutation (never run a blind `git checkout --` on a file that had pre-existing uncommitted edits). Confirm `git diff` on production files matches the pre-audit state.
 6. **Run everything.** Touched tests, then the full unit suite, the lint/type gate, and the touched e2e specs.
 7. **Tell flake from regression.** Failures in files you didn't touch, or only on a cold dev server's first run, aren't yours: rerun them in isolation and report them as such, with the numbers.
 8. **Report** by category: what changed and why, what you verified, what you couldn't, and findings you left alone on purpose.
@@ -74,4 +74,4 @@ Give each subagent its slice and this brief, adapted to the stack:
 - Every remaining test would fail on a regression of the behavior it names, and only then.
 - Every fake matches what the real thing sends.
 - Each rewrite has been shown to fail against deliberately broken code.
-- The PR says which findings were fixed, which were left and why, and which failures were pre-existing flakes.
+- The final report (and PR body, if opening one) says which findings were fixed, which were left and why, and which failures were pre-existing flakes.

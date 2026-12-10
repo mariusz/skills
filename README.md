@@ -44,7 +44,7 @@ npx skills add mariusz/skills -g -y --all
 |-------|-------------|
 | [`mariusz-git-worktrees-setup`](./mariusz-git-worktrees-setup/SKILL.md) | Bare-repo + git worktrees workflow for cloning any repository, plus auto-generated `AGENTS.md` documenting the layout. |
 | [`pixel-perfect`](./pixel-perfect/SKILL.md) | Audits a rendered page or component against Figma or a supplied design spec, then writes a verified diff table and JSON handoff. |
-| [`react-code-smells-review`](./react-code-smells-review/SKILL.md) | Review React components for maintainability anti-patterns — force-updates, direct DOM manipulation, props in state, uncontrolled inputs, prop drilling, inheritance, duplicated/oversized components, and low cohesion. |
+| [`react-code-smells-review`](./react-code-smells-review/SKILL.md) | Review modern React components for maintainability anti-patterns — force-updates, direct DOM manipulation, props copied into state, misused uncontrolled inputs, render helpers/nested components, prop drilling, inheritance, duplication, bloated props, oversized components/files, and low cohesion. |
 | [`json-response`](./json-response/SKILL.md) | Serialize audit/verification findings into a structured JSON blob (`issues.json`) ready for an implementer agent loop. |
 | [`excellent-pr`](./excellent-pr/SKILL.md) | Write or update a PR body: ticket, background, user impact, evidence, reviewer-question notes. UI changes get before/after screenshots or video. |
 | [`tufte-css`](./tufte-css/SKILL.md) | Build or restyle essays, articles, and docs in Edward Tufte’s typographic style — official tufte.css markup, sidenotes, and tokens, plus how to adopt it in Next.js, Astro, MDX, or Tailwind without restyling app chrome. |

@@ -1,6 +1,6 @@
 # Tufte CSS examples
 
-Companion to [SKILL.md](SKILL.md). Tokens and markup are from `edwardtufte/tufte-css` v1.9.0. This file is a cheat sheet; the skill body is enough to implement a page on its own.
+Companion to [SKILL.md](SKILL.md). Tokens and markup follow `edwardtufte/tufte-css` v1.9.0.
 
 ## Minimal article skeleton
 
@@ -19,12 +19,14 @@ Companion to [SKILL.md](SKILL.md). Tokens and markup are from `edwardtufte/tufte
       <p class="subtitle">Subtitle or author</p>
 
       <section>
-        <p><span class="newthought">This opening sentence</span> uses small caps instead of a section heading. Pick one approach and stick to it.</p>
+        <h2>First section</h2>
+        <!-- Alternative headingless opener (pick one style across the whole document):
+        <p><span class="newthought">This opening sentence</span> uses small caps instead of an h2.</p> -->
         <p>A claim that needs a citation.<label for="sn-citation" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-citation" class="margin-toggle"/><span class="sidenote">Edward Tufte, <em>Beautiful Evidence</em>.</span> The paragraph continues.</p>
       </section>
 
       <section>
-        <h2>A headed section</h2>
+        <h2>Second section</h2>
         <div class="epigraph">
           <blockquote>
             <p>For a successful technology, reality must take precedence over public relations, for Nature cannot be fooled.</p>
@@ -51,7 +53,7 @@ Companion to [SKILL.md](SKILL.md). Tokens and markup are from `edwardtufte/tufte
 
 ## React / JSX sidenote
 
-Use `htmlFor`, a unique `id`, and the same sibling order. Do not wrap the three nodes in an extra element if that element would sit between the checkbox and the span.
+Return a Fragment so `label`, `input`, and `span` remain direct adjacent siblings. Use `htmlFor` and a unique `id`.
 
 ```jsx
 export function Sidenote({ id, children }) {
@@ -64,12 +66,12 @@ export function Sidenote({ id, children }) {
   );
 }
 
-// <p>The claim.{/* */}<Sidenote id="sn-claim">The citation.</Sidenote> Continues.</p>
+// <p>The claim.<Sidenote id="sn-claim">The citation.</Sidenote> Continues.</p>
 ```
 
 ## Scoped reimplementation tokens
 
-Official `tufte.css` does not define custom properties. If you reimplement under a `.tufte` wrapper (so app chrome stays untouched), map your variables 1:1 to these values:
+Official `tufte.css` defines no custom properties and relies on `html { font-size: 15px }`. When reimplementing inside an app shell whose `html` stays at `16px`, compute sizes from `--tufte-root: 15px` via `calc(...)` instead of raw `rem` so the type scale matches `tufte.css` without rescaling the rest of the app:
 
 ```css
 .tufte {
@@ -79,8 +81,13 @@ Official `tufte.css` does not define custom properties. If you reimplement under
   --tufte-fg-dark: #ddd;
   --tufte-rule: #ccc;
   --tufte-root: 15px;
-  --tufte-body-size: 1.4rem;
-  --tufte-body-leading: 2rem;
+  --tufte-h1-size: calc(3.2 * var(--tufte-root));
+  --tufte-h2-size: calc(2.2 * var(--tufte-root));
+  --tufte-h3-size: calc(1.7 * var(--tufte-root));
+  --tufte-subtitle-size: calc(1.8 * var(--tufte-root));
+  --tufte-body-size: calc(1.4 * var(--tufte-root));
+  --tufte-body-leading: calc(2 * var(--tufte-root));
+  --tufte-note-size: calc(1.1 * var(--tufte-root));
   --tufte-main-width: 55%;
   --tufte-note-width: 50%;
   --tufte-note-offset: -60%;
@@ -104,7 +111,7 @@ Official `tufte.css` does not define custom properties. If you reimplement under
 }
 ```
 
-Reset `counter-reset: sidenote-counter` on `.tufte`, not on `body`, or numbers will not restart per article.
+Reset `counter-reset: sidenote-counter` on `.tufte` so sidenote numbering restarts per article.
 
 ## Layout geometry (wide screens)
 
@@ -119,4 +126,4 @@ body (max-width 1400px, width 87.5%, padding-left 12.5%)
       └─ .fullwidth ………………… max-width 90%
 ```
 
-Below 760px the left offset is dropped (`width: 84%`, padding `8%` on both sides), the main column goes to 100%, and notes are hidden until their checkbox is checked.
+Below `760px`, the left offset drops (`width: 84%`, `padding: 0 8%`), main-column elements expand to `100%` (`pre > code` `97%`, lists/figures `90%`, tables `85%`), and notes hide until their checkbox is checked.

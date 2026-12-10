@@ -38,9 +38,11 @@ A PR body is short because a long one is a _slop grenade_: the reviewer loses th
 - <only what makes a reviewer ask a question>
 ```
 
+- Omit the ticket line when no ticket exists.
 - Implementation notes hold the unconventional hack, the workaround for a limitation, the surprising choice. Omit the section when nothing qualifies.
-- Evidence for a UI or style change is before and after captured in a real browser, both shown, motion as video. If the project documents how to run and capture the app, read that first. For other changes it is the failing and passing test run.
-- Check visually yourself before writing the body. Use Claude in Chrome or the built-in browser when either is available. Run the app, walk the touched surfaces and their states (hover, focus, empty, mobile width), and capture "before" from the base branch and "after" from the change. Lint, build, and diff checks can pass while the page looks wrong.
+- Evidence for a UI or style change is before and after captured in a real browser, both shown, motion as video. If the project documents how to run and capture the app, read that first. For non-UI changes it is the failing and passing test run (or command output proving the behavior).
+- Check visually yourself before writing the body using an available browser tool (built-in browser, Playwright, or browser extension). Run the app, walk the touched surfaces and their states (hover, focus, empty, mobile width), and capture "before" from the base branch (via a separate worktree, clean checkout, or deployed preview so you never clobber local work) and "after" from the change. Lint, build, and diff checks can pass while the page looks wrong.
+- Keep binary screenshots/videos out of git commits. Embed hosted URLs when an upload mechanism is available; if updating the PR via CLI without image-upload support, verify the captures visually yourself, leave clearly marked upload slots in Evidence (never broken local file paths), and hand the local file paths to the user in chat to drop into the PR.
 - Refactors, token swaps, and other changes meant to look the same still get before and after shots. Matching screenshots are the evidence, and any visible difference goes in the body.
 - If no browser can be used, say so under Evidence and list what was not checked. Never imply a visual check that did not happen.
 - Follow the repository's own PR conventions for title, ticket references, and attribution.
@@ -50,6 +52,9 @@ Done when the reviewer grasps what changed and why in under a minute, each sente
 
 ## Defects found on the way
 
-Fix them in a stacked PR: base is the current PR's branch, same ticket unless told otherwise, its own evidence, its own short body. Keep the original PR focused and tell the author in chat.
+Keep unrelated defects out of the original PR and its body:
 
-Done when the stacked PR is open and the original body mentions nothing of it.
+- When fixing defects is in scope (or approved by the author), fix them in a stacked PR: base is the current PR's branch, same ticket unless told otherwise, its own evidence, its own short body. Tell the author in chat.
+- When you were only asked to write or update the current PR body, do not silently push extra branches — report the defect in chat with a concrete recommendation to fix it in a stacked PR.
+
+Done when the original PR body stays focused on its own change and every spotted defect is either opened as a stacked PR or surfaced to the author in chat.
