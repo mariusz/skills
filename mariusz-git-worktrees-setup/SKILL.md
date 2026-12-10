@@ -34,14 +34,17 @@ git worktree add "$default_branch" "$default_branch"
 git -C "$default_branch" branch --set-upstream-to="origin/$default_branch" "$default_branch"
 ```
 
-4. Ask which additional branches (if any) need worktrees and add them from the workspace root. Pass both an explicit folder name and branch name so slashed branches (`feature/foo`) check out the right branch instead of creating a new branch named `foo`:
+4. Ask which additional branches (if any) need worktrees and add them from the workspace root. Always run `git fetch origin` first so every new branch starts from the latest `origin/<default-branch>` (never a stale local branch). Pass both an explicit folder name and branch name so slashed branches (`feature/foo`) check out the right branch instead of creating a new branch named `foo`:
 
 ```bash
+# Refresh remote refs first
+git fetch origin
+
 # Existing remote/local branch (flatten slashes in the folder name)
 git worktree add <folder> <branch-name>
 git -C <folder> branch --set-upstream-to="origin/<branch-name>" "<branch-name>"
 
-# New branch off the default branch (--no-track prevents pushing to origin/<default>)
+# New branch off latest origin/<default-branch> (--no-track prevents pushing to origin/<default>)
 git worktree add --no-track -b <new-branch> <folder> "origin/$default_branch"
 ```
 
@@ -69,9 +72,10 @@ This directory is a **bare-repo + git worktrees** setup, not a normal `git clone
 
 - **Do all code and git work inside a worktree folder** (e.g. `<default-branch>/`, `feature-x/`), not in the workspace root.
 - **Keep `.bare/` and `.git` untouched** — deleting or modifying them destroys every worktree.
+- **Always fetch latest `origin/<default-branch>` before creating a branch or worktree** (`git fetch origin`, then branch from `origin/<default-branch>` rather than a potentially stale local branch).
 - **Add a worktree from the workspace root** (or prefix the folder path with `../` when running from inside a worktree, otherwise Git nests the new folder inside the current worktree):
-  - Existing branch: `git worktree add <folder> <branch>` then `git -C <folder> branch --set-upstream-to=origin/<branch> <branch>`
-  - New branch: `git worktree add --no-track -b <new-branch> <folder> origin/<default-branch>`
+  - Existing branch: `git fetch origin && git worktree add <folder> <branch>` then `git -C <folder> branch --set-upstream-to=origin/<branch> <branch>`
+  - New branch: `git fetch origin && git worktree add --no-track -b <new-branch> <folder> origin/<default-branch>`
 - **Remove a worktree** from the workspace root (or another worktree): `git worktree remove <folder>`.
 - **List worktrees:** `git worktree list`.
 - **Fetch updates** from any worktree or the root: `git fetch origin`.
