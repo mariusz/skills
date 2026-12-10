@@ -1,6 +1,6 @@
 ---
 name: pixel-perfect
-description: Pixel-perfect design QA for a rendered page or component against a Figma frame or supplied spec. Measures visual differences and produces a verified diff and JSON handoff.
+description: Pixel-perfect design QA for a rendered page or component against a Figma frame or supplied spec. Measures visual differences and produces a verified diff and JSON handoff. Use when the user asks whether an implementation matches its design, wants design-fidelity or visual QA before handoff or release, or shares a Figma link or spec alongside a URL or component to compare.
 ---
 
 # Pixel-perfect verification
