@@ -5,7 +5,7 @@ description: >
   Use when: another skill (e.g. pixel-perfect) has produced a list of findings/issues and the next step is
   handing those findings to an implementer agent that processes them one by one.
   TRIGGER when: the user asks for "JSON output", "JSON blob", "push to implementer", "loop over issues",
-  or any skill's handoff section says "save JSON to pixel-perfect-issues.json".
+  or another skill's findings need handing to an implementer and that skill doesn't already write its own JSON.
   DO NOT TRIGGER when: the user wants a general JSON formatter, schema validator, or data conversion.
 ---
 
@@ -25,7 +25,9 @@ needs to feed an implementer agent loop rather than (or in addition to) a human-
 ## Output Rules
 
 1. **Write JSON to the path specified by the calling skill** (e.g. `pixel-perfect-issues.json`).
-   Default path if none specified: `{project-root}/issues.json`
+   Default path if none specified: `{project-root}/issues.json`. When the calling skill defines its own
+   JSON shape (pixel-perfect does, with `source_figma`, `target_url`, `verified_match`, and
+   `coverage_limitations`), use that shape; the schema below is the default for skills that don't.
 2. **Always produce valid JSON** — no trailing commas, no comments.
 3. **Sort issues by severity**: `critical → high → medium → low`.
 4. **Every issue must be self-contained** — the implementer needs no other context to act on it.
@@ -80,12 +82,11 @@ needs to feed an implementer agent loop rather than (or in addition to) a human-
 
 ## Systemic Groups
 
-When 3+ issues share the same root cause (e.g. a wrong CSS variable), group them:
+Group issues only after confirming they share a root cause (e.g. one wrong CSS variable); a repeated value alone doesn't prove it.
 
-- Each issue in the group still gets its own entry in `issues[]`
-- All share the same `systemic_group` slug
-- The group entry in `systemic_groups` carries the one-time fix
-- The implementer applies the group fix once, skips individual fixes for grouped issues
+- The group gets one entry in `issues[]`, whose `systemic_group` names it
+- The group entry in `systemic_groups` lists every affected selector and carries the one fix
+- The implementer applies the group fix once
 
 ---
 
