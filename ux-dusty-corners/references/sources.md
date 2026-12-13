@@ -1,30 +1,21 @@
 # Gathering evidence by source
 
-One section per kind of source: where states hide in it, and what counts as evidence.
-
 ## Figma file
 
-- **Choosing the flow.** Read the page's prototype flow starting points and reactions first (a read-only plugin call: `figma.currentPage.flowStartingPoints`, and `reactions` on each top-level frame). A wired path is the designer's own statement of the primary flow. With no wiring, use frame-name numbering (00, 01, 02…).
-- **Reading copy cheaply.** One read-only plugin call that dumps the visible text of every top-level frame gives the voice and the content of the whole page; take screenshots only of the frames in the chosen flow.
-- **Evidence is a node id.** Frame names repeat ("Translation" ×9). Cite `name (node id)`. A prototype connection, or the absence of one, is evidence for transitions: a wired path with no failure branch shows that the failure isn't designed. A reaction whose destination doesn't resolve is a finding when the target should be on this page.
-- **Iterations vs states.** Same-named or near-duplicate frames are usually iterations or stress tests. A frame is evidence for a state only when its content shows that state (error copy, a spinner, an empty list). An unwired frame inside a wired flow: note it, and count it as Designed only if it visibly shows the state.
-- **Hidden layers.** Designers park states in hidden layers ("Job status", "Error"). List hidden children of the frames in scope before calling a state Missing.
-- **Component variants.** List the variant sets of the component instances in the flow (`getMainComponentAsync`, then the parent component set's children). Skip icon and illustration sets. A matching variant (`State=Error`, `Disabled`) that exists but isn't placed for the trigger is Missing, with **Needs: engineering only** or **design work** depending on whether the variant is complete. Mark components you couldn't inspect as *not checked*.
-- **Annotations and comments.** Sticky notes are widgets; their text often isn't exposed to the plugin API, so read them from a screenshot. Check file comments when a tool for them is available; state decisions often live there.
-- **What a static file can't show.** Timing (§2 of the catalog) becomes one question: is there a frame between the action and the result? Most of §6 (zoom, screen readers, reduced motion) is *not checked*; carry those concerns into the Accessibility field of definitions instead.
+- Trace prototype starts and reactions before frame numbering. Check unresolved destinations and missing branches. Cite names with node IDs because names repeat.
+- Extract visible text in bulk for voice and content. Inspect screenshots of the chosen flow, including sticky notes, and read available comments.
+- Distinguish iterations from states by visible content. An unwired frame can show a state without proving the transition.
+- Inspect hidden layers and relevant component variants. Skip icon and illustration sets unless they convey state. An unused variant leaves a gap for the trigger. Note whether wiring alone would suffice. Mark inaccessible sets unchecked.
+- Look for intermediate frames during waits. Static frames can't verify timing, announcements, zoom or motion preferences.
 
 ## Running app or live site
 
-- Drive the app with a browser automation tool and inject failures at the network layer: error statuses the API can return (400, 401, 403, 404, 409, 429, 5xx), offline, a slow or stalled response, an aborted code-split chunk or asset, blocked third-party hosts. This also works when the backend can't run (no secrets, no database).
-- Fail your own code as well as the API: abort the lazy chunk behind a button and see how much of the page survives.
-- When the site is server-rendered, check what still works with JavaScript disabled.
-- Leave the product's code and data as they are. A state you could reach only by editing them is read from code instead.
+Exercise the flow without changing product code or stored data. Simulate realistic responses in the browser, including validation, access, conflict, rate limit and server failures, offline, stalled requests and blocked services or assets. Abort a lazy chunk to check how much of the page survives. Check server-rendered pages without JavaScript. Tag simulated conditions as mocked.
 
 ## Codebase
 
-- For each action, trace the request to where its result is handled: does every status the server can return map to its own message, or do they collapse into one? Is there a timeout? Is there an error boundary around lazily loaded or third-party components, and how much of the page does it take down?
-- Errors that are only logged (`console.error`, server logs) are silent failures to someone: to the user, or to the operator who never hears about them.
+Trace each request through status handling, timeout and recovery. Check whether different failures collapse into one message, how far component errors propagate and whether log-only failures leave users or operators unaware.
 
 ## PRD or spec
 
-- A state the PRD names without describing is Implied; it is Designed when its trigger, copy, and recovery are all specified.
+A named state without details is Implied. Look for trigger, copy and recovery before marking it Designed.

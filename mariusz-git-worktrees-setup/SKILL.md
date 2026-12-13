@@ -1,104 +1,56 @@
 ---
 name: mariusz-git-worktrees-setup
-description: Clone or initialize a Git repository using Mariusz's bare-repo + git worktrees layout and generate a workspace-root AGENTS.md. Use when asked to clone a repo, set up a local repository workspace, or initialize a project with git worktrees.
+description: Clone a repository or set up Mariusz's bare Git workspace with sibling worktrees and a root AGENTS.md.
 ---
 
-# Mariusz Git Worktrees Setup
-
-Use this bare-repo + worktrees layout instead of a plain `git clone` whenever cloning a repository for Mariusz, so every project gets the same layout.
-
-## Setup procedure
-
-1. Take the repo URL from the request (SSH preferred: `git@github.com:...`) and use the repo name as the folder name unless the user gave one.
-2. Create the workspace, bare clone, pointer file, and fetch refspec:
+Use this layout for Mariusz's clones. Prefer SSH and the repository name unless specified. Run as a Bash script from the parent directory. Pass the clone URL and new folder name as arguments. Use an absolute path for a local remote.
 
 ```bash
-mkdir <repo> && cd <repo>
-
-# 1. Bare clone into hidden .bare/
-git clone --bare <repo-url> .bare
-
-# 2. Point the workspace root at .bare/
-echo "gitdir: ./.bare" > .git
-
-# 3. Map remote branches into origin/* and fetch
-git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
+set -euo pipefail
+url=${1:?missing repository URL}
+repo=${2:?missing new directory name}
+mkdir -- "$repo"
+CDPATH= cd -- "$repo"
+git clone --bare -- "$url" .bare
+printf 'gitdir: ./.bare\n' > .git
+git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
 git fetch origin
-```
-
-3. Detect the default branch (`main`, `master`, etc.) and create its worktree with upstream tracking so `git pull` and `git status` work immediately:
-
-```bash
 default_branch=$(git symbolic-ref --short HEAD)
-git worktree add "$default_branch" "$default_branch"
-git -C "$default_branch" branch --set-upstream-to="origin/$default_branch" "$default_branch"
+folder=${default_branch//\//-}
+if git show-ref --verify --quiet "refs/remotes/origin/$default_branch"; then
+  git worktree add "$folder" "$default_branch"
+  git -C "$folder" branch --set-upstream-to="origin/$default_branch"
+  git -C "$folder" merge --ff-only "origin/$default_branch"
+elif [ -z "$(git for-each-ref refs/remotes/origin)" ]; then
+  git worktree add --orphan -b "$default_branch" "$folder"
+else
+  printf 'Check the remote default branch. Before retrying, inspect the partial workspace "%s" and remove it if safe, or choose a new folder.\n' "$PWD" >&2
+  exit 1
+fi
 ```
 
-4. Ask which additional branches (if any) need worktrees and add them from the workspace root. Always run `git fetch origin` first so every new branch starts from the latest `origin/<default-branch>` (never a stale local branch). Pass both an explicit folder name and branch name so slashed branches (`feature/foo`) check out the right branch instead of creating a new branch named `foo`:
+For an empty remote, defer tracking and additional branches until the first commit and authorized `git push -u origin <default-branch>` from its worktree.
 
-```bash
-# Refresh remote refs first
-git fetch origin
+Ask which additional branches to check out if unspecified. Follow the same commands as the workspace instructions below. Pass branch names explicitly, flatten slashes in folder names (including a slashed default), and avoid folder collisions.
 
-# Existing remote/local branch (flatten slashes in the folder name)
-git worktree add <folder> <branch-name>
-git -C <folder> branch --set-upstream-to="origin/<branch-name>" "<branch-name>"
+## Workspace instructions
 
-# New branch off latest origin/<default-branch> (--no-track prevents pushing to origin/<default>)
-git worktree add --no-track -b <new-branch> <folder> "origin/$default_branch"
-```
-
-5. Write `AGENTS.md` at the **workspace root** (next to `.bare/` and the worktree folders, outside every worktree) using the template below, substituting the actual default branch and worktrees created.
-
-## AGENTS.md template
+Write untracked `AGENTS.md` beside `.bare/`. Substitute the actual default branch and list each folder and branch.
 
 ````markdown
-# Worktree Workspace
+# Worktree workspace
 
-This directory is a **bare-repo + git worktrees** setup, not a normal `git clone`.
+Shared Git data lives in .bare/ and the root .git file points to it. Leave both untouched. Work on code and commits inside the sibling worktrees.
 
-## Layout
+- <folder>/ — <default-branch> (default)
 
-```
-./
-├── .bare/                  # Bare repo — Git internals live here; do not edit directly
-├── .git                    # Plain file containing "gitdir: ./.bare"
-├── AGENTS.md               # Workspace instructions (lives at root, untracked)
-├── <default-branch>/       # Default branch worktree
-└── <folder>/               # One sibling folder per active worktree
-```
+Manage worktrees from this root to avoid nesting. Run `git fetch origin` before each addition.
 
-## Rules for agents
-
-- **Do all code and git work inside a worktree folder** (e.g. `<default-branch>/`, `feature-x/`), not in the workspace root.
-- **Keep `.bare/` and `.git` untouched** — deleting or modifying them destroys every worktree.
-- **Always fetch latest `origin/<default-branch>` before creating a branch or worktree** (`git fetch origin`, then branch from `origin/<default-branch>` rather than a potentially stale local branch).
-- **Add a worktree from the workspace root** (or prefix the folder path with `../` when running from inside a worktree, otherwise Git nests the new folder inside the current worktree):
-  - Existing branch: `git fetch origin && git worktree add <folder> <branch>` then `git -C <folder> branch --set-upstream-to=origin/<branch> <branch>`
-  - New branch: `git fetch origin && git worktree add --no-track -b <new-branch> <folder> origin/<default-branch>`
-- **Remove a worktree** from the workspace root (or another worktree): `git worktree remove <folder>`.
-- **List worktrees:** `git worktree list`.
-- **Fetch updates** from any worktree or the root: `git fetch origin`.
-
-## Why this layout
-
-- Multiple branches checked out simultaneously with zero stashing or branch switching.
-- `.bare/` shares Git objects across all worktrees, keeping disk usage small.
+- Existing branch — `git worktree add <folder> <branch>`
+- If it exists on origin, run `git -C <folder> branch --set-upstream-to=origin/<branch>` then `git -C <folder> merge --ff-only origin/<branch>`. Stop on divergence and preserve local commits.
+- New branch — `git worktree add --no-track -b <new-branch> <folder> origin/<default-branch>`
+- For branch feature/foo use folder feature-foo.
+- List with `git worktree list` and remove with `git worktree remove <folder>`.
 ````
 
-## Verification
-
-Before reporting back, verify from the workspace root:
-
-1. `git worktree list` shows `.bare` as `(bare)` plus each created worktree as a direct sibling under `<repo>/`.
-2. `git -C "$default_branch" status -sb` shows `## <default-branch>...origin/<default-branch>` (tracking configured) and clean status.
-3. `AGENTS.md` exists at `<repo>/AGENTS.md` and not inside any worktree.
-
-Report the final directory layout and created worktrees to the user.
-
-## Troubleshooting
-
-- **`There is no tracking information for the current branch`** → run `git branch --set-upstream-to=origin/<branch> <branch>` inside the worktree.
-- **Slashed branch created a wrong branch name (e.g. `foo` instead of `feature/foo`)** → remove the worktree and re-add with the two-argument form `git worktree add feature-foo feature/foo`.
-- **`fatal: '<branch>' is not a commit`** → confirm step 2 (`remote.origin.fetch`) and run `git fetch origin`.
-- **`.git` not recognized** → `.git` at the workspace root must be a plain file containing only `gitdir: ./.bare`.
+Verify the bare entry and sibling paths with `git worktree list`, clean status and intended tracking with `git -C <folder> status -sb`, and the root instructions' location. Report the layout.

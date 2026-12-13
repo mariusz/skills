@@ -11,6 +11,29 @@ Companion to [SKILL.md](SKILL.md). Tokens and markup follow `edwardtufte/tufte-c
     <meta charset="utf-8"/>
     <title>Document title</title>
     <link rel="stylesheet" href="tufte.css"/>
+    <style>
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (max-width: 760px) {
+        input.margin-toggle {
+          display: inline;
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          clip-path: inset(50%);
+        }
+        label.margin-toggle:has(+ input.margin-toggle:focus-visible) {
+          outline: 2px solid currentColor;
+          outline-offset: 2px;
+        }
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1">
   </head>
   <body>
@@ -22,7 +45,7 @@ Companion to [SKILL.md](SKILL.md). Tokens and markup follow `edwardtufte/tufte-c
         <h2>First section</h2>
         <!-- Alternative headingless opener (pick one style across the whole document):
         <p><span class="newthought">This opening sentence</span> uses small caps instead of an h2.</p> -->
-        <p>A claim that needs a citation.<label for="sn-citation" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-citation" class="margin-toggle"/><span class="sidenote">Edward Tufte, <em>Beautiful Evidence</em>.</span> The paragraph continues.</p>
+        <p>A claim that needs a citation.<label for="sn-citation" class="margin-toggle sidenote-number"><span class="sr-only">Show citation</span></label><input type="checkbox" id="sn-citation" class="margin-toggle"/><span class="sidenote">Edward Tufte, <em>Beautiful Evidence</em>.</span> The paragraph continues.</p>
       </section>
 
       <section>
@@ -34,12 +57,12 @@ Companion to [SKILL.md](SKILL.md). Tokens and markup follow `edwardtufte/tufte-c
           </blockquote>
         </div>
         <p>Body copy with an unnumbered aside.
-          <label for="mn-aside" class="margin-toggle">&#8853;</label>
+          <label for="mn-aside" class="margin-toggle"><span aria-hidden="true">&#8853;</span><span class="sr-only">Show margin note</span></label>
           <input type="checkbox" id="mn-aside" class="margin-toggle"/>
           <span class="marginnote">Margin notes have no number. The ⊕ glyph is the small-screen toggle.</span>
         </p>
         <figure>
-          <label for="mn-figure-credit" class="margin-toggle">&#8853;</label>
+          <label for="mn-figure-credit" class="margin-toggle"><span aria-hidden="true">&#8853;</span><span class="sr-only">Show figure credit</span></label>
           <input type="checkbox" id="mn-figure-credit" class="margin-toggle"/>
           <span class="marginnote">Figure credit and a short reading of the chart.</span>
           <img src="chart.png" alt="Describe the chart’s claim, not just “chart”"/>
@@ -53,13 +76,15 @@ Companion to [SKILL.md](SKILL.md). Tokens and markup follow `edwardtufte/tufte-c
 
 ## React / JSX sidenote
 
-Return a Fragment so `label`, `input`, and `span` remain direct adjacent siblings. Use `htmlFor` and a unique `id`.
+Return a Fragment so `label`, `input`, and `span` remain direct adjacent siblings. Use `htmlFor`, a unique `id` and the accessibility styles above.
 
 ```jsx
 export function Sidenote({ id, children }) {
   return (
     <>
-      <label htmlFor={id} className="margin-toggle sidenote-number"></label>
+      <label htmlFor={id} className="margin-toggle sidenote-number">
+        <span className="sr-only">Show citation</span>
+      </label>
       <input type="checkbox" id={id} className="margin-toggle" />
       <span className="sidenote">{children}</span>
     </>
