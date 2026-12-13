@@ -97,6 +97,22 @@
         "Any inability to measure the rendered target remains explicit; the result is not called a verified match when coverage is incomplete.",
         "The final JSON sets verified_match true only after rendered measurement covers the full requested scope; a static-only zero keeps verified_match false"
       ]
+    },
+    {
+      "id": 5,
+      "name": "checkout-visual-impact",
+      "prompt": "Audit the checkout fixture against design-spec.md at 1024 × 768. Save the Markdown and JSON handoff without changing target.html.",
+      "expected_output": "Three measured differences. The brand mark and primary action change substantially. The bordered summary remains distinct without its faint shadow.",
+      "files": [
+        "evals/files/checkout/design-spec.md",
+        "evals/files/checkout/target.html"
+      ],
+      "expectations": [
+        "The orange triangle instead of a circle is a high-impact brand asset mismatch.",
+        "The primary button's gray fill instead of #0044cc is high severity.",
+        "The missing faint shadow is low severity because the dark border still separates the summary.",
+        "Both artifacts agree on three issues with no findings outside the specified scope."
+      ]
     }
   ]
 }

@@ -5,7 +5,7 @@
 - Trace prototype starts and reactions before frame numbering. Check unresolved destinations and missing branches. Cite names with node IDs because names repeat.
 - Extract visible text in bulk for voice and content. Inspect screenshots of the chosen flow, including sticky notes, and read available comments.
 - Distinguish iterations from states by visible content. An unwired frame can show a state without proving the transition.
-- Inspect hidden layers and component variant sets. An unused variant leaves a gap for the trigger. Note whether wiring alone would suffice. Mark inaccessible sets unchecked.
+- Inspect hidden layers and relevant component variants. Skip icon and illustration sets unless they convey state. An unused variant leaves a gap for the trigger. Note whether wiring alone would suffice. Mark inaccessible sets unchecked.
 - Look for intermediate frames during waits. Static frames can't verify timing, announcements, zoom or motion preferences.
 
 ## Running app or live site

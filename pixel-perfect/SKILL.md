@@ -1,6 +1,6 @@
 ---
 name: pixel-perfect
-description: Compare a rendered page or component with a Figma frame or design spec. Produce a measured visual diff and JSON handoff, and verify requested repairs.
+description: Run visual QA and design-fidelity checks to see whether an implementation matches its design. Compare a rendered page or component with Figma or a spec, write a measured diff and JSON handoff, and verify requested repairs.
 ---
 
 # Pixel-perfect verification
@@ -23,12 +23,12 @@ Exercise each designed state using real input or DevTools pseudo-state forcing. 
 
 Normalize colors including alpha and opacity, named weights, equivalent zeros and normal letter spacing. Resolve em/rem and unitless line heights against the appropriate font size. Compare shorthand sides individually. Allow ±1px for geometry and spacing and ±1 per RGB channel unless visibly different. Explain any adjusted tolerance.
 
-Rank by impact, highest first.
+Rank by visible impact in context, highest first. The same property can have different severities.
 
-- **critical** — missing, obscured or wrong content, broken layout
-- **high** — changes the main visual hierarchy, such as a missing container shadow, wrong outer padding or heading size
-- **medium** — local styling differences such as secondary text color, control dimensions, corner radius or internal gaps
-- **low** — subtle differences such as line height on a single line without clipping or reflow
+- **critical** — missing or obscured content, misleading meaning or broken layout
+- **high** — prominent typography, color, layout, outer spacing or asset mismatches that change visual hierarchy or identity. Include lost elevation when it defines separation between surfaces.
+- **medium** — clear local differences that preserve hierarchy, including visible changes to component shape, dimensions, internal spacing or secondary text contrast
+- **low** — subtle paint changes that preserve separation, or text metrics such as leading when wrapping and readability are unchanged
 
 Consolidate repeated findings only when source inspection confirms the same rule or token. Use one row per affected property with a shared group slug. Equal values alone don't establish a cause.
 
@@ -40,7 +40,7 @@ Recheck each row against its spec or node and matched browser element. Remeasure
 
 Always write both files in the requested directory or target project, even with zero findings.
 
-**pixel-perfect-diff.md** — Include date, source, target, viewport and state, exceptions, total and coverage limitations. List only discrepancies in `# | Element | Property | Expected | Actual | Severity | Selector`. Include a Systemic issues section with each confirmed cause, all affected selectors and the fix.
+**pixel-perfect-diff.md** — Include date, source, target, viewport and state, exceptions, total and coverage limitations. Briefly explain non-obvious equivalent values outside the table. List only discrepancies under `| # | Element | Property | Expected | Actual | Severity | Selector |`. Include a Systemic issues section with each confirmed cause, all affected selectors and the fix.
 
 **pixel-perfect-issues.json** — Use URLs or local paths for the source and target.
 

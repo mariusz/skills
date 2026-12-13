@@ -1,6 +1,6 @@
 ---
 name: react-code-smells-review
-description: Review React components or PR diffs for maintainability problems in state, rendering and component boundaries.
+description: Review React components, AI-generated code or PR diffs for maintainability problems in state, rendering and component boundaries.
 ---
 
 Check every in-scope component against these [React code smells](https://github.com/fabiosferreira/React-Code-Smells). Report concrete consequences. Treat counts as review cues, never automatic findings.
