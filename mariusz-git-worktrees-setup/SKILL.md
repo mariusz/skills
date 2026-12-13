@@ -24,7 +24,7 @@ if git show-ref --verify --quiet "refs/remotes/origin/$default_branch"; then
 elif [ -z "$(git for-each-ref refs/remotes/origin)" ]; then
   git worktree add --orphan -b "$default_branch" "$folder"
 else
-  echo "Check the remote default branch before proceeding" >&2
+  printf 'Check the remote default branch. Before retrying, inspect the partial workspace "%s" and remove it if safe, or choose a new folder.\n' "$PWD" >&2
   exit 1
 fi
 ```

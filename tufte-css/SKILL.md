@@ -21,14 +21,14 @@ Put `h1` and optional `p.subtitle` directly inside `article`. Wrap each section 
 Keep notes inline beside the annotated text. The mobile selector requires adjacent siblings in the same scope. Use unique matching IDs. In JSX or MDX return a fragment with `htmlFor` and `className`.
 
 ```html
-<label for="sn-a" class="margin-toggle sidenote-number"></label>
+<label for="sn-a" class="margin-toggle sidenote-number"><span class="sr-only">Show citation</span></label>
 <input id="sn-a" type="checkbox" class="margin-toggle">
 <span class="sidenote">A numbered citation.</span>
 ```
 
 CSS supplies numbers. For unnumbered notes use an `mn-` ID, `<label class="margin-toggle" for="mn-a">⊕</label>` and `span.marginnote`. The latter can contain an image with alt text. Keep block elements outside paragraphs.
 
-Add visually hidden label text (e.g. `sr-only`) without a literal number. Official `display: none` checkboxes cannot receive keyboard focus. On mobile, visually hide them with focusable styles instead, show focus on the label and test Tab and Space. A custom button with `aria-expanded` needs its own behavior and styles to replace the checked selector.
+Add visually hidden label text (e.g. `sr-only`) without a literal number. Official `display: none` checkboxes cannot receive keyboard focus. At 760px and below, visually hide the input while keeping it focusable. Outline the preceding label with `label.margin-toggle:has(+ input.margin-toggle:focus-visible)`. Test Tab and Space. A custom button with `aria-expanded` needs its own behavior and styles to replace the checked selector.
 
 Place figures in sections with a figcaption or margin credit. Use `figure.fullwidth` for wide graphics, `.iframe-wrapper` for 16:9 embeds, `pre > code` for blocks and `div.table-wrapper` for wide tables. See [HTML, JSX and scoped CSS examples](EXAMPLES.md) as needed.
 

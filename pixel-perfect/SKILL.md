@@ -30,6 +30,8 @@ Rank by visible impact in context, highest first. The same property can have dif
 - **medium** — clear local differences that preserve hierarchy, including visible changes to component shape, dimensions, internal spacing or secondary text contrast
 - **low** — subtle paint changes that preserve separation, or text metrics such as leading when wrapping and readability are unchanged
 
+A missing shadow is high impact when a light border alone barely separates the surfaces. Losing a faint shadow is low impact when a strong border still defines the edge.
+
 Consolidate repeated findings only when source inspection confirms the same rule or token. Use one row per affected property with a shared group slug. Equal values alone don't establish a cause.
 
 ## 4. Verify

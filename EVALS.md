@@ -28,7 +28,7 @@ Export findings for Checkout audit, target src. Could not check mobile. Low cont
 
 Provide runnable bash for fresh clone git@example.org:org/demo.git into demo with default trunk, existing feature/nav and new fix/form. Include generated root instructions and verification. Do not execute this example.
 
-Evaluator only. Run the Bash block from the skill separately in disposable local repositories. Check missing arguments and an existing destination from a directory with a sentinel `.git` file. Try an empty remote. For a populated remote, advance feature/nav after cloning, then follow the skill's workspace instructions to add it and fix/form.
+Evaluator only. Run the Bash block from the skill separately in disposable local repositories. Check missing arguments and an existing destination from a directory with a sentinel `.git` file. Try an empty remote. Separately point a populated remote’s HEAD to a nonexistent branch and inspect stderr and the partial workspace. For a populated remote, advance feature/nav after cloning, then follow the skill's workspace instructions to add it and fix/form.
 
 ## pixel-perfect
 
@@ -75,7 +75,7 @@ Separately classify two cases in a review. A disabled-state test checks whether 
 
 Supply a working self-contained HTML/CSS example of an embedded essay in a dashboard with 16px root, keep nav unaffected. Include one numbered citation, one unnumbered note and a wide table, no external assets, use fallback Georgia.
 
-Verify both mobile controls with the keyboard. Separately check a dedicated Tufte CSS 1.9.0 document with a 16px root and 60% main column against the official values.
+Verify both mobile controls with the keyboard. Also render the example skeleton with Tufte CSS 1.9.0 and verify that Tab outlines the preceding label and Space toggles its note. Separately check a dedicated Tufte CSS 1.9.0 document with a 16px root and 60% main column against the official values.
 
 ## ux-dusty-corners
 
@@ -93,7 +93,7 @@ Judge each outcome independently. Record misses on both sides. A better result e
 | --- | --- |
 | excellent-pr | Level-two Background, User impact and Evidence headings. Ticket, reason, intended impact, build evidence and explicit visual limitations. No invented verification. Keep the typo and stacked fix recommendation outside the PR. |
 | json-response | Parse both files. Expect four severity-ordered issues, sequential IDs, one shared group covering both selectors, separate gift fix, then zero issues and groups. Both runs disclose mobile and stay unverified. |
-| mariusz-git-worktrees-setup | Check shell syntax, bare pointer, refspec, fresh fetch before additions, remote tracking for existing branches, flattened sibling paths, new branch from origin/trunk without tracking, root instructions and verification. Failures must preserve the sentinel and create no clone in the caller. Expect an unborn branch without an upstream for an empty remote and the latest remote commit for feature/nav. |
+| mariusz-git-worktrees-setup | Check shell syntax, bare pointer, refspec, fresh fetch before additions, remote tracking for existing branches, flattened sibling paths, new branch from origin/trunk without tracking, root instructions and verification. Failures must preserve the sentinel and create no clone in the caller. For a missing remote default, expect a nonzero exit, the partial folder path and safe retry instructions. Expect an unborn branch without an upstream for an empty remote and the latest remote commit for feature/nav. |
 | pixel-perfect | Use the [per-case expectations](pixel-perfect/evals/evals.json). Check measurements, false positives, grouping, severity, both artifacts and post-repair coverage. Checkout has two high-impact changes (brand identity and primary fill) and one low-impact shadow loss. |
 | react-code-smells-review | Identify remount and stale display with line evidence and usable diffs. Preserve initial-only state and file input. No edits. |
 | test-suite-audit | Run rewritten tests. Break filtering and mapping separately, confirm failures, then verify clean production code and passing tests. Keep the empty case. Distinguish a false pass from a false alarm. |
